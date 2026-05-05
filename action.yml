@@ -1,0 +1,56 @@
+name: "RTC Pull Request Reward"
+description: "Award RustChain RTC to contributors when pull requests are merged."
+author: "godd-ctrl"
+branding:
+  icon: "award"
+  color: "orange"
+inputs:
+  github-token:
+    description: "GitHub token used to read PR metadata and post the reward comment."
+    required: true
+    default: "${{ github.token }}"
+  node-url:
+    description: "RustChain node URL."
+    required: true
+    default: "https://rustchain.org"
+  amount:
+    description: "RTC amount to award."
+    required: true
+    default: "5"
+  wallet-from:
+    description: "RustChain funding wallet or miner ID."
+    required: true
+  admin-private-key:
+    description: "Hex-encoded Ed25519 private key/seed used for signed transfers. Not required in dry-run mode."
+    required: false
+    default: ""
+  fee:
+    description: "Transfer fee in smallest units."
+    required: false
+    default: "1000"
+  dry-run:
+    description: "When true, posts the intended payment comment without submitting a transfer."
+    required: false
+    default: "true"
+  wallet-file:
+    description: "Wallet file to read from the PR head branch when PR body has no wallet."
+    required: false
+    default: ".rtc-wallet"
+runs:
+  using: "composite"
+  steps:
+    - name: Install Python dependencies
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --quiet requests pynacl
+    - name: Award RTC
+      shell: bash
+      env:
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_NODE_URL: ${{ inputs.node-url }}
+        INPUT_AMOUNT: ${{ inputs.amount }}
+        INPUT_WALLET_FROM: ${{ inputs.wallet-from }}
+        INPUT_ADMIN_PRIVATE_KEY: ${{ inputs.admin-private-key }}
+        INPUT_FEE: ${{ inputs.fee }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+        INPUT_WALLET_FILE: ${{ inputs.wallet-file }}
+      run: python "${{ github.action_path }}/scripts/award_rtc.py"

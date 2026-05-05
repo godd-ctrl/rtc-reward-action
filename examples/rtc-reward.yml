@@ -1,0 +1,22 @@
+name: RTC reward
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  reward:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: godd-ctrl/rtc-reward-action@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          node-url: https://rustchain.org
+          amount: 5
+          wallet-from: project-fund
+          admin-private-key: ${{ secrets.RTC_ADMIN_PRIVATE_KEY }}
+          dry-run: "false"
